@@ -1,9 +1,15 @@
 // The compass rose: rings, ticks, the map, the reception outlines and the aircraft in range.
 import { deg3, ft, nm, svgEl, showTip, hideTip } from "./fmt.js";
 
-const R = 280, C = 320, MAXNM = 300;
-// ponytail: fixed 300 nm scale (as the demo); anything further is pinned to the edge. Scale to the data if receivers often exceed it.
-const xy = (brg, d) => { const a = (brg - 90) * Math.PI / 180, r = Math.min(d, MAXNM) / MAXNM * R; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+const R = 280, C = 320;
+// Zoom steps (nm at the rim) and the ring spacing at each.
+export const SCALES = [50, 100, 150, 200, 300];
+const RING = { 50: 10, 100: 25, 150: 25, 200: 50, 300: 50 };
+let MAXNM = 300;
+export const setScale = nm => { MAXNM = nm; };
+export const ringStep = () => RING[MAXNM];
+// Aircraft and outlines past the rim are pinned to it; the map is drawn unpinned and clipped to the rose.
+const xy = (brg, d, pin = true) => { const a = (brg - 90) * Math.PI / 180, r = (pin ? Math.min(d, MAXNM) : d) / MAXNM * R; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
 const pt = (brg, d) => xy(brg, d).map(v => v.toFixed(1)).join(",");
 const fromEN = (e, n) => [(Math.atan2(e, n) * 180 / Math.PI + 360) % 360, Math.hypot(e, n)];
 
@@ -19,7 +25,7 @@ export function drawRose(svg, { map, allTime, today, furthestToday } = {}) {
   const clip = svgEl("clipPath", { id: id + "-clip" }); clip.append(svgEl("circle", { cx: C, cy: C, r: R }));
   defs.append(pat, clip); svg.append(defs);
   if (map) drawMap(svg, map, id + "-clip");
-  for (let d = 50; d <= 250; d += 50) {
+  for (let d = ringStep(); d < MAXNM; d += ringStep()) {
     svg.append(svgEl("circle", { class: "ring", cx: C, cy: C, r: d / MAXNM * R }));
     const [x, y] = xy(0, d); svg.append(svgEl("text", { x: x + 4, y: y + 13, "font-size": 12 }, d));
   }
@@ -55,7 +61,7 @@ export function drawRose(svg, { map, allTime, today, furthestToday } = {}) {
 
 // The map: land, borders and cities, already projected to nm east and north of the receiver
 // (azimuthal equidistant), so distance and bearing match the rings exactly.
-const mapPath = rings => rings.map(r => "M" + r.map(([e, n]) => pt(...fromEN(e, n))).join("L")).join("");
+const mapPath = rings => rings.map(r => "M" + r.map(([e, n]) => xy(...fromEN(e, n), false).map(v => v.toFixed(1)).join(",")).join("L")).join("");
 function drawMap(svg, map, clipId) {
   const g = svgEl("g", { "clip-path": `url(#${clipId})`, "aria-hidden": "true" });
   g.append(svgEl("circle", { class: "water", cx: C, cy: C, r: R }));
