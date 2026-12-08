@@ -42,7 +42,7 @@ function drawMainRose() {
   if (state.live) drawAircraft(state.overlay, state.live.aircraft);
 }
 
-const fact = (term, value, small) => [el("dt", {}, term), el("dd", {}, value, small ? el("small", {}, small) : null)];
+const fact = (term, value, small) => [el("dt", {}, term), el("dd", {}, value, small ? el("small", value ? {} : { class: "alone" }, small) : null)];
 const WAIT = "…";
 function renderFacts() {
   const { live, outlines: o, traffic } = state, rows = [];
