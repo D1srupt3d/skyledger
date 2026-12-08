@@ -1,13 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
+- Compose: the default image tag is now `0.5`. If you set `SKYLEDGER_VERSION=0.4` in `.env`, change it to `0.5` to upgrade.
 - Web UI preview: `skyledger web` serves the start of skyledger's own web UI on port 1200: the Now page (reception rose over a map, live aircraft, key numbers, worth a look, in range, traffic charts). Off by default (Compose: add `web` to `COMPOSE_PROFILES`; Helm: `web.enabled=true`). It has no login, so keep it on your LAN or VPN. It reads the database as the read-only login and never gets the owner's password. Grafana is unchanged.
 - Web UI: the rose zooms (50, 100, 150, 200 or 300 nm at the rim; the browser remembers the choice). Without one it starts at the smallest step that holds today's typical reach, so the aircraft in range now aren't bunched in the middle.
 - Demo feed: it now reports each aircraft's range and bearing (`r_dst`, `r_dir`) like readsb with a location set, so the demo's live range and bearing panels fill in Grafana too.
 - `READONLY_DB_PASSWORD` is the new name for `GRAFANA_DB_PASSWORD` (the read-only login Grafana and the web UI share). The old name still works, nothing to change; if both are set to different values, skyledger refuses to start and says so. The Helm Secret key stays `GRAFANA_DB_PASSWORD`.
 - `history` stores the receiver's location (from readsb's receiver.json) in the database each run, for the web UI's map.
-- Grafana 13.3.0 (was 13.2.2), in Compose and the Helm chart.
+- Grafana 13.3.2 (was 13.2.2), in Compose and the Helm chart. The image runs on Alpine 3.25.
 - The four Grafana alert rules are gone (receiver stats stale, decoding nothing, history import stale, GPS degraded). Upgrading removes them from Grafana; if you routed them to a contact point, that route no longer gets anything. The Receiver dashboard still shows all four conditions.
 
 ## 0.4.0
