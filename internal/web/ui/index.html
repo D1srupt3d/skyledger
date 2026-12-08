@@ -29,7 +29,12 @@
         <svg class="rose" id="rose" viewBox="0 0 640 640" role="img" aria-label="Reception range by bearing, with aircraft in range"></svg>
         <p class="sub" id="map-hint" hidden>Set your receiver's location in readsb to see the map.</p>
         <div class="key">
-          <span>Outlines: furthest reception per degree, all-time and today. Rings every 50 nm.</span>
+          <span id="rose-key">Outlines: furthest reception per degree, all-time and today. Rings every 50 nm.</span>
+          <span class="zoom">
+            <button class="btn" id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+            <output id="zoom-nm" aria-live="polite">300 nm</output>
+            <button class="btn" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          </span>
         </div>
       </div>
       <div>

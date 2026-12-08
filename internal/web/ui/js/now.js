@@ -2,7 +2,7 @@
 // kept current from the API. Anything from the air reaches the page as text only.
 import { ago, deg3, el, fmtDate, ft, nm, svgEl } from "./fmt.js";
 import { getJSON, poll } from "./api.js";
-import { drawRose, drawAircraft, isEmergency, callsignOf } from "./rose.js";
+import { drawRose, drawAircraft, isEmergency, callsignOf, SCALES, setScale, ringStep } from "./rose.js";
 import { lineChart, stackedBars } from "./charts.js";
 
 const $ = id => document.getElementById(id);
@@ -40,6 +40,29 @@ function drawMainRose() {
   const o = state.outlines || {}, map = state.map?.center ? state.map : null;
   state.overlay = drawRose($("rose"), { map, allTime: o.all_time, today: o.today, furthestToday: o.furthest_today, furthestEver: o.furthest_ever });
   if (state.live) drawAircraft(state.overlay, state.live.aircraft);
+}
+
+// Zoom: a choice made with the buttons is remembered (when storage is allowed). Without one,
+// the first outlines pick the smallest step that holds today's typical reach (the median
+// per degree) with a quarter to spare.
+const ZOOM_KEY = "skyledger-zoom";
+let zoom = SCALES.at(-1), zoomChosen = false, zoomFitted = false;
+function fitScale(outline) {
+  const v = (outline || []).filter(d => d != null).sort((a, b) => a - b);
+  return v.length ? SCALES.find(s => s >= v[v.length >> 1] * 1.25) ?? SCALES.at(-1) : null;
+}
+function setZoom(nm) {
+  zoom = nm; setScale(nm);
+  $("zoom-nm").textContent = `${nm} nm`;
+  $("zoom-in").disabled = nm === SCALES[0];
+  $("zoom-out").disabled = nm === SCALES.at(-1);
+  $("rose-key").textContent = `Outlines: furthest reception per degree, all-time and today. Rings every ${ringStep()} nm.`;
+}
+function zoomBy(dir) {
+  const i = SCALES.indexOf(zoom) + dir;
+  if (i < 0 || i >= SCALES.length) return;
+  zoomChosen = true; setZoom(SCALES[i]); drawMainRose();
+  try { localStorage.setItem(ZOOM_KEY, SCALES[i]); } catch { /* storage blocked */ }
 }
 
 const fact = (term, value, small) => [el("dt", {}, term), el("dd", {}, value, small ? el("small", value ? {} : { class: "alone" }, small) : null)];
@@ -133,13 +156,24 @@ export function startNow() {
     renderInRange(); $("inrange").querySelector(`button[data-k="${sortKey}"]`).focus();
   });
   new ResizeObserver(() => { if (state.traffic) stackedBars($("c-alt"), state.traffic.altitude); }).observe($("c-alt"));
+  $("zoom-in").addEventListener("click", () => zoomBy(-1));
+  $("zoom-out").addEventListener("click", () => zoomBy(1));
+  let saved = null;
+  try { saved = Number(localStorage.getItem(ZOOM_KEY)); } catch { /* storage blocked */ }
+  zoomChosen = SCALES.includes(saved);
+  setZoom(zoomChosen ? saved : zoom);
   drawMainRose(); renderFacts();
 
   poll("api/live", 10000, live => {
     state.live = live; setStatus(live); renderFacts(); renderNotable(); renderInRange();
     drawAircraft(state.overlay, live.aircraft);
   }, () => setStatus(null)); // keep the last data on screen
-  poll("api/outlines", 60000, o => { state.outlines = o; drawMainRose(); renderFacts(); });
+  poll("api/outlines", 60000, o => {
+    state.outlines = o;
+    const fit = !zoomChosen && !zoomFitted && (fitScale(o.today) ?? fitScale(o.all_time));
+    if (fit) { zoomFitted = true; setZoom(fit); }
+    drawMainRose(); renderFacts();
+  });
   poll("api/traffic", 60000, t => { state.traffic = t; renderTraffic(); renderFacts(); });
   getJSON("api/map").then(m => { state.map = m; $("map-hint").hidden = !!m.center; if (m.center) drawMainRose(); }).catch(() => {});
   return redraw;

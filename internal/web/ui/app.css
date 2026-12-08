@@ -105,6 +105,10 @@ h3 { font-size: 19px; font-weight: 600; margin: 0 0 2px; line-height: 1.2; }
 .rose .rx { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .key { display: flex; gap: 20px; flex-wrap: wrap; color: var(--ink-2); font-size: 14px; margin-top: 8px; }
 .key span { display: inline-flex; align-items: center; gap: 8px; }
+.zoom { margin-left: auto; }
+.zoom .btn { min-width: 34px; font-size: 17px; line-height: 1; }
+.zoom .btn:disabled { opacity: 0.4; cursor: default; }
+.zoom output { min-width: 58px; text-align: center; font: 600 17px "Barlow Condensed", sans-serif; color: var(--ink); }
 
 .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: baseline; }
 .facts dt { color: var(--ink-2); font-size: 15px; }

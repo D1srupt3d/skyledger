@@ -147,7 +147,8 @@ func TestUIUsesNoInnerHTML(t *testing.T) {
 func TestPageIsTheNowPage(t *testing.T) {
 	body := get(t, Handler(&fakeDB{}, time.UTC), "GET", "/").Body.String()
 	for _, want := range []string{`id="rose"`, `id="facts"`, `id="notable"`, `id="inrange"`, `id="c-tracked"`,
-		`id="c-alt"`, `id="status"`, `<script type="module" src="js/main.js">`} {
+		`id="c-alt"`, `id="status"`, `id="zoom-in"`, `id="zoom-out"`, `id="zoom-nm"`, `id="rose-key"`,
+		`<script type="module" src="js/main.js">`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %s", want)
 		}
