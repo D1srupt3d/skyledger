@@ -11,7 +11,7 @@ ARG TARGETOS TARGETARCH
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /skyledger ./cmd/skyledger
 
 # Alpine rather than an empty image: the health checks run `sh -c 'find ...'`.
-FROM alpine:3.24
+FROM alpine:3.25
 RUN adduser -S -u 10001 -H skyledger
 COPY --from=build /skyledger /usr/local/bin/skyledger
 USER 10001
